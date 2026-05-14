@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta Estudiantil | Viajes Compartidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .text-gradient {
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-gradient {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.4);
+        }
+        .input-dark {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            color-scheme: dark;
+        }
+        .input-dark:focus { border-color: #8b5cf6; outline: none; }
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body class="min-h-screen relative pb-10">
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden z-[-1] pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px]"></div>
+    </div>
+
+    <header class="p-6 max-w-5xl mx-auto flex justify-between items-center">
+        <h1 class="text-3xl font-extrabold tracking-tight text-gradient">RutaUNS</h1>
+        <button class="glass-panel px-6 py-2 rounded-full font-semibold hover:bg-white/10 transition">Mi Perfil</button>
+    </header>
+
+    <main class="max-w-5xl mx-auto mt-6 p-4">
+        
+        <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex border-b border-white/10">
+                <button id="btn-buscar" class="flex-1 py-5 text-center font-bold text-blue-400 bg-white/5 transition" onclick="switchTab('buscar')">
+                    🎒 Soy Pasajero (Pedir Viaje)
+                </button>
+                <button id="btn-ofrecer" class="flex-1 py-5 text-center font-bold text-gray-400 hover:text-white transition" onclick="switchTab('ofrecer')">
+                    🚘 Soy Conductor (Publicar Viaje)
+                </button>
+            </div>
+
+            <!-- Pedir Viaje (Pasajero) -->
+            <div id="sec-buscar" class="p-8">
+                <form id="form-buscar" class="grid grid-cols-1 md:grid-cols-3 gap-5" onsubmit="handleDemanda(event)">
+                    <input type="text" id="nombre-p" placeholder="Tu Nombre" class="input-dark p-3 rounded-xl" required>
+                    <input type="number" id="edad-p" placeholder="Edad" class="input-dark p-3 rounded-xl" required>
+                    <input type="text" id="origen-p" placeholder="Origen (Ej. Bahía Blanca)" class="input-dark p-3 rounded-xl" required>
+                    
+                    <input type="text" id="destino-p" placeholder="Destino (Ej. Punta Alta)" class="input-dark p-3 rounded-xl" required>
+                    <input type="date" id="fecha-p" class="input-dark p-3 rounded-xl" required>
+                    <div class="flex gap-2">
+                        <input type="time" id="hora-salida-p" class="input-dark p-3 rounded-xl w-full" title="Hora ideal de salida" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-gradient text-white font-bold rounded-xl p-3 md:col-span-3">Publicar que busco viaje</button>
+                </form>
+            </div>
+
+            <!-- Publicar Viaje (Conductor) -->
+            <div id="sec-ofrecer" class="p-8 hidden-section">
+                <form id="form-ofrecer" class="grid grid-cols-1 md:grid-cols-3 gap-5" onsubmit="handleOfrecer(event)">
+                    <input type="text" id="origen-o" placeholder="Origen" class="input-dark p-3 rounded-xl" required>
+                    <input type="text" id="destino-o" placeholder="Destino" class="input-dark p-3 rounded-xl" required>
+                    <input type="date" id="fecha-o" class="input-dark p-3 rounded-xl" required>
+                    
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1">Hora Salida</label>
+                        <input type="time" id="hora-salida-o" class="input-dark p-3 rounded-xl" required>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1">Hora Llegada Aprox.</label>
+                        <input type="time" id="hora-llegada-o" class="input-dark p-3 rounded-xl" required>
+                    </div>
+                    <input type="text" id="auto-o" placeholder="Vehículo (Ej. Gol Trend)" class="input-dark p-3 rounded-xl mt-5" required>
+                    
+                    <input type="number" id="precio-o" placeholder="Precio x Asiento ($)" class="input-dark p-3 rounded-xl" required>
+                    <input type="number" id="asientos-o" placeholder="Lugares libres" class="input-dark p-3 rounded-xl" required>
+                    
+                    <button type="submit" class="btn-gradient text-white font-bold rounded-xl p-3 md:col-span-3">Publicar Ruta</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Feed General -->
+        <div class="mt-12">
+            <h3 class="text-xl font-bold mb-6 text-white/90">Tablero de Viajes y Pedidos</h3>
+            <div id="feed-resultados" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- JS Inyecta el contenido aquí -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Reserva Escrow -->
+    <div id="reserva-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <!-- Contenido del modal inyectado por JS -->
+    </div>
+
+    <script>
+        // Simulador de BD Unificada
+        let publicaciones = [
+            { id: 1, tipo: 'oferta', origen: 'Bahía Blanca', destino: 'Pigüé', fecha: '2026-05-15', horaSalida: '14:00', horaLlegada: '16:30', precio: 8000, asientos: 2, usuario: 'Marcos', auto: 'Ford Focus' },
+            { id: 2, tipo: 'demanda', origen: 'Coronel Suárez', destino: 'Bahía Blanca', fecha: '2026-05-16', horaSalida: '08:00', horaLlegada: '-', precio: null, asientos: 1, usuario: 'Valentina', edad: 21 }
+        ];
+
+        function switchTab(tab) {
+            const btnB = document.getElementById('btn-buscar');
+            const btnO = document.getElementById('btn-ofrecer');
+            const secB = document.getElementById('sec-buscar');
+            const secO = document.getElementById('sec-ofrecer');
+
+            if (tab === 'buscar') {
+                btnB.className = "flex-1 py-5 text-center font-bold text-blue-400 bg-white/5 transition";
+                btnO.className = "flex-1 py-5 text-center font-bold text-gray-400 hover:text-white transition";
+                secB.classList.remove('hidden-section');
+                secO.classList.add('hidden-section');
+            } else {
+                btnO.className = "flex-1 py-5 text-center font-bold text-purple-400 bg-white/5 transition";
+                btnB.className = "flex-1 py-5 text-center font-bold text-gray-400 hover:text-white transition";
+                secO.classList.remove('hidden-section');
+                secB.classList.add('hidden-section');
+            }
+        }
+
+        function renderFeed() {
+            const feed = document.getElementById('feed-resultados');
+            feed.innerHTML = '';
+
+            publicaciones.forEach(pub => {
+                const card = document.createElement('div');
+                
+                if (pub.tipo === 'oferta') {
+                    // Tarjeta de Conductor
+                    card.className = "glass-panel p-6 rounded-2xl border-t-4 border-green-500 hover:bg-white/5 transition cursor-pointer flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="bg-green-500/20 text-green-300 text-xs font-bold px-3 py-1 rounded-full">🚘 OFRECE ASIENTO</span>
+                                <span class="text-lg font-bold text-green-400">$${pub.precio}</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-white mb-1">${pub.origen} ➔ ${pub.destino}</h4>
+                            <p class="text-gray-400 text-sm mb-3">📅 ${pub.fecha} | 🕒 ${pub.horaSalida} a ${pub.horaLlegada}</p>
+                            <div class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="bg-white/10 px-2 py-1 rounded">👤 ${pub.usuario}</span>
+                                <span class="bg-white/10 px-2 py-1 rounded">${pub.auto}</span>
+                                <span class="bg-white/10 px-2 py-1 rounded">${pub.asientos} lugares</span>
+                            </div>
+                        </div>
+                        <button onclick="abrirModal(${pub.id})" class="mt-6 w-full btn-gradient text-white py-2 rounded-xl transition font-semibold">Reservar</button>
+                    `;
+                } else {
+                    // Tarjeta de Pasajero
+                    card.className = "glass-panel p-6 rounded-2xl border-t-4 border-blue-500 hover:bg-white/5 transition cursor-pointer flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="bg-blue-500/20 text-blue-300 text-xs font-bold px-3 py-1 rounded-full">🎒 BUSCA VIAJE</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-white mb-1">${pub.origen} ➔ ${pub.destino}</h4>
+                            <p class="text-gray-400 text-sm mb-3">📅 ${pub.fecha} | 🕒 Salida ideal: ${pub.horaSalida}</p>
+                            <div class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="bg-white/10 px-2 py-1 rounded">👤 ${pub.usuario} (${pub.edad} años)</span>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full border border-blue-500/50 hover:bg-blue-500/20 text-white py-2 rounded-xl transition font-semibold">Ofrecer mi auto</button>
+                    `;
+                }
+                feed.appendChild(card);
+            });
+        }
+
+        // Lógica de Formularios
+        function handleDemanda(e) {
+            e.preventDefault();
+            const nuevaDemanda = {
+                id: Date.now(),
+                tipo: 'demanda',
+                usuario: document.getElementById('nombre-p').value,
+                edad: document.getElementById('edad-p').value,
+                origen: document.getElementById('origen-p').value,
+                destino: document.getElementById('destino-p').value,
+                fecha: document.getElementById('fecha-p').value,
+                horaSalida: document.getElementById('hora-salida-p').value,
+                precio: null
+            };
+            publicaciones.unshift(nuevaDemanda);
+            renderFeed();
+            e.target.reset();
+            alert("¡Tu pedido de viaje está publicado en el tablero!");
+        }
+
+        function handleOfrecer(e) {
+            e.preventDefault();
+            const nuevaOferta = {
+                id: Date.now(),
+                tipo: 'oferta',
+                origen: document.getElementById('origen-o').value,
+                destino: document.getElementById('destino-o').value,
+                fecha: document.getElementById('fecha-o').value,
+                horaSalida: document.getElementById('hora-salida-o').value,
+                horaLlegada: document.getElementById('hora-llegada-o').value,
+                auto: document.getElementById('auto-o').value,
+                precio: document.getElementById('precio-o').value,
+                asientos: document.getElementById('asientos-o').value,
+                usuario: 'Tú'
+            };
+            publicaciones.unshift(nuevaOferta);
+            renderFeed();
+            switchTab('buscar');
+            e.target.reset();
+        }
+
+        window.onload = renderFeed;
+    </script>
+</body>
+</html>
